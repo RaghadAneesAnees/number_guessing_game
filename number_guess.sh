@@ -10,6 +10,13 @@ SECRET_NUMBER=$(( RANDOM % 1000 + 1 ))
 echo "Enter your username:"
 read -r USERNAME
 
+# Validate username length
+while [[ ${#USERNAME} -gt 22 ]]
+do
+  echo "Username must be 22 characters or less. Enter your username:"
+  read -r USERNAME
+done
+
 # Escape single quotes in the username for SQL
 USERNAME_SQL=$(printf "%s" "$USERNAME" | sed "s/'/''/g")
 
@@ -67,3 +74,4 @@ $PSQL "UPDATE users SET games_played = games_played + 1 WHERE username='$USERNAM
 
 # Update best game if this is the user's first game or a better result
 $PSQL "UPDATE users SET best_game = $NUMBER_OF_GUESSES WHERE username='$USERNAME_SQL' AND (best_game IS NULL OR best_game > $NUMBER_OF_GUESSES)" > /dev/null
+  
