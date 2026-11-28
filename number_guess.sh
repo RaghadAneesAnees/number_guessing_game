@@ -21,9 +21,7 @@ then
   echo "Welcome, $USERNAME! It looks like this is your first time here."
   $PSQL "INSERT INTO users(username) VALUES('$USERNAME_SQL')" > /dev/null
 else
-  GAMES_PLAYED=$(echo "$USER_DATA" | cut -d '|' -f 1 | xargs)
-  BEST_GAME=$(echo "$USER_DATA" | cut -d '|' -f 2 | xargs)
-
+  IFS='|' read -r GAMES_PLAYED BEST_GAME <<< "$USER_DATA"
   echo "Welcome back, $USERNAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
 fi
 
@@ -33,16 +31,28 @@ read -r GUESS
 
 NUMBER_OF_GUESSES=1
 
-while [[ $GUESS != $SECRET_NUMBER ]]
+while true
 do
   if [[ ! $GUESS =~ ^-?[0-9]+$ ]]
   then
     echo "That is not an integer, guess again:"
-  elif (( GUESS > SECRET_NUMBER ))
-  then
-    echo "It's lower than that, guess again:"
   else
-    echo "It's higher than that, guess again:"
+    if [[ $GUESS == -* ]]
+    then
+      GUESS_NUMBER=$((-10#${GUESS#-}))
+    else
+      GUESS_NUMBER=$((10#$GUESS))
+    fi
+
+    if (( GUESS_NUMBER == SECRET_NUMBER ))
+    then
+      break
+    elif (( GUESS_NUMBER > SECRET_NUMBER ))
+    then
+      echo "It's lower than that, guess again:"
+    else
+      echo "It's higher than that, guess again:"
+    fi
   fi
 
   read -r GUESS
