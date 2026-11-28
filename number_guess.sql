@@ -60,8 +60,8 @@ ALTER TABLE public.users OWNER TO freecodecamp;
 -- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: freecodecamp
 --
 
-INSERT INTO public.users VALUES ('Raghad', 2, 9);
 INSERT INTO public.users VALUES ('dodo', 0, NULL);
+INSERT INTO public.users VALUES ('Raghad', 3, 9);
 
 
 --
