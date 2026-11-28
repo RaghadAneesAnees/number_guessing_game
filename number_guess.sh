@@ -10,10 +10,16 @@ SECRET_NUMBER=$(( RANDOM % 1000 + 1 ))
 echo "Enter your username:"
 read -r USERNAME
 
-# Validate username length
-while [[ ${#USERNAME} -gt 22 ]]
+# Validate username
+while [[ -z $USERNAME || ${#USERNAME} -gt 22 ]]
 do
-  echo "Username must be 22 characters or less. Enter your username:"
+  if [[ -z $USERNAME ]]
+  then
+    echo "Username cannot be empty. Enter your username:"
+  else
+    echo "Username must be 22 characters or less. Enter your username:"
+  fi
+
   read -r USERNAME
 done
 
@@ -74,4 +80,3 @@ $PSQL "UPDATE users SET games_played = games_played + 1 WHERE username='$USERNAM
 
 # Update best game if this is the user's first game or a better result
 $PSQL "UPDATE users SET best_game = $NUMBER_OF_GUESSES WHERE username='$USERNAME_SQL' AND (best_game IS NULL OR best_game > $NUMBER_OF_GUESSES)" > /dev/null
-  
